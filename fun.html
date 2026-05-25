@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyFlow - Calm Study Planner</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body{
+      background: linear-gradient(135deg,#dff6f0,#f5f9ff);
+      min-height:100vh;
+      color:#333;
+      overflow-x:hidden;
+    }
+
+    .container{
+      width:90%;
+      max-width:1100px;
+      margin:auto;
+      padding:40px 0;
+    }
+
+    .hero{
+      text-align:center;
+      padding:40px 20px;
+    }
+
+    .hero h1{
+      font-size:3rem;
+      color:#e18bec;
+      margin-bottom:15px;
+    }
+
+    .hero p{
+      font-size:1.1rem;
+      color:#555;
+      line-height:1.7;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+      border-radius:25px;
+      padding:30px;
+      margin-top:30px;
+      box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    }
+
+    .card h2{
+      color:#88e2a6;
+      margin-bottom:20px;
+    }
+
+    .input-group{
+      margin-bottom:20px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      font-weight:600;
+      color:#444;
+    }
+
+    input, textarea{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:15px;
+      outline:none;
+      background:#f3f8fb;
+      font-size:1rem;
+    }
+
+    textarea{
+      resize:none;
+      height:120px;
+    }
+
+    button{
+      width:100%;
+      padding:15px;
+      border:none;
+      border-radius:15px;
+      background:#ebb0dc;
+      color:white;
+      font-size:1rem;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    button:hover{
+      background:#ebc2da;
+      transform:scale(1.02);
+    }
+
+    .routine{
+      margin-top:30px;
+    }
+
+    .routine-item{
+      background:#ffffff;
+      padding:18px;
+      border-radius:18px;
+      margin-bottom:15px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.05);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .routine-item span{
+      color:#9bd5e6;
+      font-weight:600;
+    }
+
+    .solutions{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+      margin-top:20px;
+    }
+
+    .solution-box{
+      background:#fff;
+      border-radius:20px;
+      padding:20px;
+      text-align:center;
+      box-shadow:0 4px 12px rgba(0,0,0,0.06);
+      transition:0.3s;
+    }
+
+    .solution-box:hover{
+      transform:translateY(-5px);
+    }
+
+    .solution-box h3{
+      color:#e5eb9b;
+      margin-bottom:10px;
+    }
+
+    .footer{
+      text-align:center;
+      margin-top:40px;
+      color:#666;
+      padding-bottom:20px;
+    }
+
+    @media(max-width:700px){
+      .hero h1{
+        font-size:2.2rem;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="hero">
+      <h1>StudyFlow</h1>
+      <p>
+        Calm your mind, organize your study, and improve productivity with a peaceful study routine planner.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Create Your Study Routine</h2>
+
+      <div class="input-group">
+        <label>How many hours can you study daily?</label>
+        <input type="number" id="studyHours" placeholder="Example: 6">
+      </div>
+
+      <div class="input-group">
+        <label>Write your subjects (comma separated)</label>
+        <textarea id="subjects" placeholder="Math, Science, English, Computer"></textarea>
+      </div>
+
+      <button onclick="generateRoutine()">Generate Productive Routine</button>
+
+      <div class="routine" id="routineOutput"></div>
+    </div>
+
+    <div class="card">
+      <h2>Study Solutions</h2>
+
+      <div class="solutions">
+
+        <div class="solution-box">
+          <h3> Smart Notes</h3>
+          <p>Create short and easy notes for faster revision.</p>
+        </div>
+
+        <div class="solution-box">
+          <h3> Time Management</h3>
+          <p>Balance study, breaks, and relaxation productively.</p>
+        </div>
+
+        <div class="solution-box">
+          <h3> Focus Sessions</h3>
+          <p>Use focused study blocks for better concentration.</p>
+        </div>
+
+        <div class="solution-box">
+          <h3> Memory Tips</h3>
+          <p>Learn effective ways to remember topics longer.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Made with calm vibes  for productive students.</p>
+    </div>
+
+  </div>
+
+  <script>
+
+    function generateRoutine(){
+
+      const hours = parseInt(document.getElementById("studyHours").value);
+      const subjects = document.getElementById("subjects").value
+        .split(",")
+        .map(subject => subject.trim())
+        .filter(subject => subject !== "");
+
+      const output = document.getElementById("routineOutput");
+
+      output.innerHTML = "";
+
+      if(!hours || subjects.length === 0){
+        output.innerHTML = `
+          <div class="routine-item">
+            <span>Please enter study hours and subjects.</span>
+          </div>
+        `;
+        return;
+      }
+
+      const totalMinutes = hours * 60;
+      const studyPerSubject = Math.floor(totalMinutes / subjects.length);
+
+      let startHour = 6;
+
+      subjects.forEach((subject,index)=>{
+
+        let start = `${startHour}:00`;
+        let endHour = startHour + Math.floor(studyPerSubject / 60);
+
+        let endMinutes = studyPerSubject % 60;
+
+        let end = `${endHour}:${endMinutes === 0 ? "00" : endMinutes}`;
+
+        output.innerHTML += `
+          <div class="routine-item">
+            <span>${subject}</span>
+            <p>${start} AM - ${end} AM</p>
+          </div>
+        `;
+
+        startHour = endHour + 1;
+
+      });
+
+      output.innerHTML += `
+        <div class="routine-item">
+          <span> Relax & Meditation</span>
+          <p>Take small breaks and stay calm.</p>
+        </div>
+      `;
+
+    }
+
+  </script>
+
+</body>
+</html>
